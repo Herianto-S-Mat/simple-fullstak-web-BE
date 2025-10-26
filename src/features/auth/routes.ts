@@ -2,7 +2,8 @@ import { registerUser, loginUser } from './service.js';
 import { loginSchema, registerSchema } from './validator.js';
 import { Hono } from 'hono';
 import { validator } from 'hono-openapi';
-import { registerOpenApi, loginOpenApi, logoutOpenApi } from './middlewareOfDescribe.js';
+import { registerOpenApi, loginOpenApi } from './middlewareOfDescribe.js';
+import { generateToken } from '../../utils/jwt.js';
 
 const authRoutes = new Hono();
 
@@ -54,12 +55,10 @@ authRoutes.post(
 
       }
 
-      const session = c.get('session');
-
-      session.set('userId', user.id);
+      const token = await generateToken(user.id);
       const responseUser = { id: user.id, email: user.email };
 
-      return c.json({ message: 'Login successful', user: responseUser } );
+      return c.json({ message: 'Login successful', user: responseUser, token });
 
     } catch (error) {
 
@@ -67,16 +66,6 @@ authRoutes.post(
 
     }
 
-  }
-);
-
-authRoutes.post(
-  '/logout',
-  logoutOpenApi,
-  async (c) => {
-    const session = c.get('session');
-    session.set('userId', null);
-    return c.json({ message: 'Logout successful' });
   }
 );
 

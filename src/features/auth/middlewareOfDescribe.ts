@@ -32,23 +32,3 @@ export const loginOpenApi = describeRoute({
   summary: 'Login a user',
   description: 'Logs in a user with email and password.',
 });
-
-export const logoutOpenApi = describeRoute({
-  responses: {
-    200:{
-      description: 'User logged out successfully',
-      content: jsonContent(
-        z.object({ message: z.string() }),
-        { message: 'Logout successful' }
-      ),
-    },
-    401: unauthorizedResponse,
-    500: internalServerErrorResponse,
-  },
-  tags: ['Auth'],
-  summary: 'Logout a user',
-  description: 'Logs out the current user.',
-  security: [{
-    SessionAuth: []
-  }]
-});

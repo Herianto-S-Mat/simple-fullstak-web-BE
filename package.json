@@ -14,7 +14,6 @@
     "bcryptjs": "^3.0.2",
     "hono": "^4.10.2",
     "hono-openapi": "^1.1.0",
-    "hono-sessions": "^0.8.0",
     "zod": "^4.1.12"
   },
   "devDependencies": {

@@ -4,10 +4,11 @@ import { validator } from 'hono-openapi';
 import { createPostOpenApi, findAllPostsOpenApi, findOnePostOpenApi, updatePostOpenApi, removePostOpenApi } from './middlewareOfDescribe.js';
 import { createPostSchema, updatePostSchema, idParamSchema, paginationQuerySchema } from './validator.js';
 import { middlewareOfAuthorization } from '../../middlewares/middlewareOfAuthorization.js';
+import { jwtMiddleware } from '../../utils/jwt.js';
 
 const postRoutes = new Hono();
 
-postRoutes.use('/*', middlewareOfAuthorization);
+postRoutes.use('/*', jwtMiddleware(), middlewareOfAuthorization);
 
 postRoutes.post(
   '/',

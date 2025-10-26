@@ -1,17 +1,8 @@
-import { Context } from 'hono';
-import { Session } from 'hono-sessions';
+import type { JwtPayload } from 'hono/jwt';
 
 declare module 'hono' {
   interface ContextVariableMap {
-    session: Session;
-    userId: string|undefined; // Assuming userId is set by auth middleware
+    userId: string;
+    jwtPayload: JwtPayload;
   }
 }
-
-// You can also define a custom Env type for OpenAPIHono if needed
-// export type AppEnv = {
-//   Variables: {
-//     session: Session;
-//     userId: string;
-//   };
-// };

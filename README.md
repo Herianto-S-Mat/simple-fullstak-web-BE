@@ -1,6 +1,6 @@
 # Simple Fullstack Web BE
 
-This is the backend for a simple fullstack web application.
+This is the backend for a simple fullstack web application. It uses a feature-sliced architecture and provides a RESTful API for managing users and posts, with authentication handled by JWT.
 
 ## Getting Started
 
@@ -24,21 +24,18 @@ This is the backend for a simple fullstack web application.
 
 3.  **Set up environment variables:**
 
-    Create a `.env` file in the root of the project and add the following, replacing the placeholder with your actual database connection string:
+    Create a `.env` file in the root of the project and add the following, replacing the placeholders with your actual values:
 
     ```
     DATABASE_URL="postgresql://USER:PASSWORD@HOST:PORT/DATABASE?schema=public"
+    JWT_SECRET="your-super-secret-and-long-jwt-key"
     ```
 
-4.  **Generate initial migration:**
-
-    Since the migration files are not stored in the repository, you'll need to generate the initial migration.
-
+4.  **Generate and apply migrations:**
     ```bash
     npx prisma migrate dev --name init
     ```
-
-    This will create the initial migration based on the schema and apply it to your database.
+    This command will create the necessary tables in your database based on the `schema.prisma` file.
 
 ### Development
 
@@ -48,7 +45,7 @@ To run the application in development mode with hot-reloading:
 npm run dev
 ```
 
-The application will be available at `http://localhost:3000`.
+The application will be available at `http://localhost:3200`. The API documentation is available at `http://localhost:3200/swagger-ui`.
 
 ### Production
 
@@ -64,7 +61,36 @@ To build and run the application in production mode:
     npm run start
     ```
 
-### Project Structure
+## Authentication
+
+This API uses JSON Web Tokens (JWT) for authentication. To access protected endpoints, you must first obtain a token by sending a `POST` request to `/api/v1/auth/login` with valid credentials.
+
+Once you have the token, you must include it in the `Authorization` header for all subsequent requests to protected routes:
+
+`Authorization: Bearer <your_jwt_token>`
+
+## API Endpoints
+
+All endpoints are prefixed with `/api/v1`.
+
+### Auth
+
+*   `POST /auth/register`: Register a new user.
+    *   **Body**: `{ "email": "user@example.com", "password": "yourpassword" }`
+*   `POST /auth/login`: Log in and receive a JWT.
+    *   **Body**: `{ "email": "user@example.com", "password": "yourpassword" }`
+
+### Posts
+
+*   `GET /posts`: Get a paginated list of all posts.
+*   `GET /posts/:id`: Get a single post by its ID.
+*   `POST /posts`: Create a new post. **(Protected)**
+    *   **Body**: `{ "title": "My New Post", "content": "This is the content." }`
+*   `PUT /posts/:id`: Update an existing post. **(Protected)**
+    *   **Body**: `{ "title": "Updated Title", "content": "Updated content." }`
+*   `DELETE /posts/:id`: Delete a post. **(Protected)**
+
+## Project Structure
 
 ```
 .
@@ -77,35 +103,27 @@ To build and run the application in production mode:
 ├── dist/               # Compiled JavaScript files
 └── src/                # Source code
     ├── index.ts        # Main entry point of the application
-    ├── db/             # Database related files
+    ├── db/
     │   └── prisma/
     │       └── schema.prisma # Prisma schema
-    ├── features/       # Feature-based modules
+    ├── features/
     │   ├── auth/       # Authentication feature
     │   ├── post/       # Post feature
     │   └── swagger/    # Swagger documentation
-    ├── lib/            # Reusable libraries
+    ├── lib/
     │   └── prisma.ts   # Prisma client instance
-    ├── middlewares/    # Express middlewares
-    ├── types/          # Type definitions
-    ├── utils/          # Utility functions
+    ├── middlewares/
+    │   └── middlewareOfAuthorization.ts # JWT Authorization middleware
+    ├── types/
+    │   └── hono.d.ts   # Hono custom type definitions
+    ├── utils/
+    │   ├── jwt.ts      # JWT generation and middleware
+    │   ├── openapi-content.ts
+    │   └── openapi-responses.ts
     └── validators/     # Zod validators
 ```
 
-**Explanation:**
-
-*   **`src`**: This directory contains all the source code of the application.
-*   **`src/index.ts`**: The main entry point of the application.
-*   **`src/db`**: This directory contains all database related files, including the Prisma schema.
-*   **`src/features`**: This directory is organized by features. Each feature has its own folder containing routes, services, and validators.
-*   **`src/lib`**: This directory contains reusable code, such as the Prisma client instance.
-*   **`src/middlewares`**: This directory contains custom middlewares for Hono.
-*   **`src/types`**: This directory contains custom type definitions.
-*   **`src/utils`**: This directory contains utility functions.
-*   **`src/validators`**: This directory contains Zod schemas for request validation.
-*   **`dist`**: This directory contains the compiled JavaScript code.
-
-### Architectural Style
+## Architectural Style
 
 This project uses a **feature-based (or feature-sliced) architecture**. In this style, the code is organized by features, such as `auth` and `post`. Each feature module contains all the necessary components for that feature, including routes, services, validation logic, and API descriptions.
 

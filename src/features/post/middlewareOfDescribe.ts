@@ -17,7 +17,7 @@ export const createPostOpenApi = describeRoute({
   summary: 'Create a new post',
   description: 'Creates a new post with a title and content.',
   security: [{
-    SessionAuth: []
+    BearerAuth: []
   }]
 });
 
@@ -33,7 +33,7 @@ export const findAllPostsOpenApi = describeRoute({
   summary: 'Get all posts',
   description: 'Retrieves a list of all posts.',
   security: [{
-    SessionAuth: []
+    BearerAuth: []
   }]
 });
 
@@ -50,7 +50,7 @@ export const findOnePostOpenApi = describeRoute({
   summary: 'Get a single post by ID',
   description: 'Retrieves a single post using its ID.',
   security: [{
-    SessionAuth: []
+    BearerAuth: []
   }]
 });
 
@@ -69,7 +69,7 @@ export const updatePostOpenApi = describeRoute({
   summary: 'Update an existing post',
   description: 'Updates an existing post by ID.',
   security: [{
-    SessionAuth: []
+    BearerAuth: []
   }]
 });
 
@@ -85,6 +85,6 @@ export const removePostOpenApi = describeRoute({
   summary: 'Delete a post by ID',
   description: 'Deletes a post using its ID.',
   security: [{
-    SessionAuth: []
+    BearerAuth: []
   }]
 });
